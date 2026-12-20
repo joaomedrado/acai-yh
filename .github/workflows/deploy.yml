@@ -74,7 +74,7 @@ jobs:
       - name: Publicar
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          ALIAS_DOMAIN: ${{ secrets.ALIAS_DOMAIN || vars.ALIAS_DOMAIN }}
+          ALIAS_DOMAIN: ${{ secrets.ALIAS_DOMAIN }}
         run: |
           if [ "$IS_PROD" = "true" ]; then FLAG=--prod; else FLAG=; fi
           ERR=$(mktemp)
