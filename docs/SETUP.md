@@ -9,22 +9,28 @@
 
 Ao dar push em `feature/*`, o workflow `auto-pr.yml` abre o PR para `develop`.
 
-## 1. Vercel (já criado)
-- Projeto `acai-yh`; `vercel.json` desliga o deploy automático por Git (quem publica é o Actions).
-- `VERCEL_ORG_ID`: `team_Zy3Rbxucz6k3vJ4UYfXs6Tub`
-- `VERCEL_PROJECT_ID`: `prj_Da5LpA8dbdH0HP7EiK4aDadwg01v`
-- `BFF_URL` já definida no projeto: Production = gateway PROD; Preview/Development = gateway HOM.
-- Falta só o token: Vercel > Settings > Tokens.
+## Regra de ouro (repo público)
+Nada de ID, token, senha, URL-base ou chave entra no repositório, nem em logs, summary ou release.
+Valores reais ficam **só** em GitHub Secrets/Environment secrets e na Vercel. Anotações pessoais
+com valores reais: arquivos `*.local.md` / `*.private.*` (ignorados pelo git).
 
-## 2. GitHub: secrets (Settings > Secrets and variables > Actions)
+## 1. Vercel
+- Projeto `acai-yh`; `vercel.json` desliga o deploy automático por Git (quem publica é o Actions).
+- Org ID e Project ID: ver `.vercel/project.json` (ignorado) ou Vercel > Settings.
+- Token: Vercel > Settings > Tokens (só vai para o GitHub Secrets).
+
+## 2. GitHub: secrets de repositório (Settings > Secrets and variables > Actions)
 `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
 
-## 3. GitHub: ambientes (Settings > Environments), variável `BFF_URL`
-| Ambiente | BFF_URL |
+## 3. GitHub: ambientes (Settings > Environments)
+Em cada ambiente (`dev`, `hom`, `prod`) crie o **secret** `BFF_URL` (aba *Secrets*, não *Variables*:
+variáveis aparecem em texto puro nos logs, secrets são mascarados).
+| Ambiente | Valor de `BFF_URL` |
 |---|---|
-| `dev`  | https://bgvkhkbwxtxpcpuuhtaa.supabase.co/functions/v1/api (hom) |
-| `hom`  | https://bgvkhkbwxtxpcpuuhtaa.supabase.co/functions/v1/api (hom) |
-| `prod` | https://qmrxztbfhlsdvnjhxrhx.supabase.co/functions/v1/api (prod) |
+| `dev`  | gateway de homologação |
+| `hom`  | gateway de homologação |
+| `prod` | gateway de produção |
+Opcional: variável `ALIAS_DOMAIN` em `dev`/`hom` (domínio fixo público do ambiente).
 Em `prod`, ative "Required reviewers".
 
 ## 4. GitHub: permitir PR automático

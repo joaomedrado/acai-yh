@@ -31,10 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: ${{ github.ref_name == 'main' && 'prod' || (github.ref_name == 'release' && 'hom' || 'dev') }}
-    outputs:
-      url: ${{ steps.deploy.outputs.url }}
     env:
-      BFF_URL: ${{ vars.BFF_URL }}
+      # Secret do ambiente (mascarado nos logs). NÃO usar vars.*: variáveis aparecem em texto puro.
+      BFF_URL: ${{ secrets.BFF_URL }}
       IS_PROD: ${{ github.ref_name == 'main' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
@@ -53,29 +52,45 @@ jobs:
 
       - run: npm i -g vercel@latest
 
+      # Toda saída da CLI da Vercel passa por "limpar": qualquer URL vira <url>.
       - name: Puxar configuração do projeto
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           if [ "$IS_PROD" = "true" ]; then ENVIRONMENT=production; else ENVIRONMENT=preview; fi
-          vercel pull --yes --environment="$ENVIRONMENT" --token="$VERCEL_TOKEN"
+          vercel pull --yes --environment="$ENVIRONMENT" --token="$VERCEL_TOKEN" 2>&1 \
+            | sed -E 's#https?://[^[:space:]]+#<url>#g'
 
       - name: Build
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          if [ "$IS_PROD" = "true" ]; then vercel build --prod --token="$VERCEL_TOKEN"
-          else vercel build --token="$VERCEL_TOKEN"; fi
+          if [ "$IS_PROD" = "true" ]; then FLAG=--prod; else FLAG=; fi
+          vercel build $FLAG --token="$VERCEL_TOKEN" 2>&1 \
+            | sed -E 's#https?://[^[:space:]]+#<url>#g'
 
+      # Publica e aplica o alias fixo no MESMO passo: a URL do deploy fica só numa
+      # variável do shell (mascarada), sem output, summary, env de outro passo ou release.
       - name: Publicar
-        id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          ALIAS_DOMAIN: ${{ vars.ALIAS_DOMAIN }}
         run: |
           if [ "$IS_PROD" = "true" ]; then FLAG=--prod; else FLAG=; fi
-          URL=$(vercel deploy --prebuilt $FLAG --token="$VERCEL_TOKEN" -e BFF_URL="$BFF_URL")
-          echo "url=$URL" >> "$GITHUB_OUTPUT"
-          echo "### Deploy ${{ github.ref_name }}: $URL" >> "$GITHUB_STEP_SUMMARY"
+          ERR=$(mktemp)
+          if ! URL=$(vercel deploy --prebuilt $FLAG --token="$VERCEL_TOKEN" -e BFF_URL="$BFF_URL" 2>"$ERR"); then
+            echo "::error::Falha ao publicar. Detalhes (sem URLs):"
+            sed -E 's#https?://[^[:space:]]+#<url>#g' "$ERR"
+            exit 1
+          fi
+          echo "::add-mask::$URL"
+          rm -f "$ERR"
+          echo "Deploy concluído."
+          if [ -n "$ALIAS_DOMAIN" ]; then
+            vercel alias set "$URL" "$ALIAS_DOMAIN" --token="$VERCEL_TOKEN" >/dev/null 2>&1 \
+              && echo "Alias fixo atualizado." \
+              || { echo "::error::Falha ao aplicar o alias fixo."; exit 1; }
+          fi
 
   # Versiona o código a cada deploy, uma linha de versões por ambiente:
   #   DEV  (develop) -> dev-v<versão>.<n>   (pré-release)
@@ -94,7 +109,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_NUMBER: ${{ github.run_number }}
           BRANCH: ${{ github.ref_name }}
-          DEPLOY_URL: ${{ needs.deploy.outputs.url }}
         run: |
           BASE=$(node -p "require('./package.json').version")
           case "$BRANCH" in
@@ -103,7 +117,7 @@ jobs:
             *)       TAG="dev-v${BASE}.${RUN_NUMBER}"; ENV_NAME=DEV;  FLAGS="--prerelease" ;;
           esac
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$ENV_NAME $TAG" \
-            --generate-notes --notes "Deploy em $ENV_NAME: $DEPLOY_URL" $FLAGS
+            --generate-notes $FLAGS
 
   # Última etapa: só depois do deploy e do versionamento concluídos, abre o PR
   # da próxima etapa (develop -> release, release -> main).
