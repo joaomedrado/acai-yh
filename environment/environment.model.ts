@@ -1,5 +1,5 @@
-/** Formato do arquivo `environment.ts` (equivalente ao environment do Angular). */
+/** Formato de todos os arquivos environment (dev, hom, prod e o ativo). */
 export interface Environment {
-  /** URL base do BFF (Edge Function do Supabase). Uso somente no servidor. */
-  readonly bffUrl: string
+  /** URL base completa do BFF (Edge Function do Supabase). */
+  readonly urlBase: string
 }

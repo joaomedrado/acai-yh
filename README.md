@@ -32,8 +32,21 @@ cd acai-yh
 npm install
 ```
 
-Crie um arquivo `.env.local` na raiz (ele é ignorado pelo git) com a variável `BFF_URL`,
-apontando para o back end de **homologação**. Peça o valor ao responsável pelo projeto.
+Os arquivos de ambiente têm a URL real do back end e **não são versionados**. Crie, na pasta
+`environment/`, os três arquivos abaixo (peça os valores ao responsável pelo projeto):
+
+```ts
+// environment/environment.dev.ts, environment.hom.ts e environment.prod.ts
+import type { Environment } from './environment.model'
+
+export const environment: Environment = {
+  urlBase: 'URL-COMPLETA-DO-BFF',
+}
+```
+
+O `environment/environment.ts` é gerado sozinho antes de cada comando (como o `fileReplacements` do
+Angular): `npm run dev` usa **hom**; `build`, `lint` e `typecheck` usam **prod**, ou o ambiente
+indicado em `APP_ENV`. No CI/deploy o arquivo do ambiente é criado a partir do secret `BFF_URL`.
 
 ```bash
 npm run dev        # http://localhost:3000

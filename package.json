@@ -3,15 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "gerar:env": "node --env-file-if-exists=.env.local scripts/gerar-environment.mjs",
-    "predev": "npm run gerar:env",
+    "predev": "node scripts/aplicar-environment.mjs hom",
     "dev": "next dev",
-    "prebuild": "npm run gerar:env",
+    "prebuild": "node scripts/aplicar-environment.mjs",
     "build": "next build",
     "start": "next start",
-    "prelint": "npm run gerar:env",
+    "prelint": "node scripts/aplicar-environment.mjs",
     "lint": "eslint",
-    "pretypecheck": "npm run gerar:env",
+    "pretypecheck": "node scripts/aplicar-environment.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
