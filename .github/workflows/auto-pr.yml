@@ -1,9 +1,12 @@
-# Ao dar push numa branch feature/*, abre automaticamente o PR feature -> develop.
+# Abre automaticamente o PR da próxima etapa do fluxo:
+#   push em feature/*  -> PR para develop
+#   push em develop    -> PR para release
+#   push em release    -> PR para main
 name: Auto PR
 
 on:
   push:
-    branches: ['feature/**']
+    branches: ['feature/**', develop, release]
 
 permissions:
   contents: read
@@ -14,16 +17,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Abrir PR para develop (se ainda não existir)
+        with:
+          fetch-depth: 0
+      - name: Abrir PR para a próxima etapa (se necessário)
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
         run: |
-          EXISTING=$(gh pr list --head "$BRANCH" --base develop --state open --json number --jq 'length')
-          if [ "$EXISTING" = "0" ]; then
-            gh pr create --base develop --head "$BRANCH" \
-              --title "$BRANCH" \
-              --body "PR aberto automaticamente a partir de \`$BRANCH\`."
-          else
-            echo "PR já existe."
+          case "$BRANCH" in
+            develop) BASE=release ;;
+            release) BASE=main ;;
+            *)       BASE=develop ;;
+          esac
+
+          # só abre se a branch tem commits que a base ainda não tem
+          git fetch origin "$BASE"
+          AHEAD=$(git rev-list --count "origin/$BASE..origin/$BRANCH")
+          if [ "$AHEAD" = "0" ]; then
+            echo "Nada novo em $BRANCH para $BASE."
+            exit 0
           fi
+
+          EXISTING=$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq 'length')
+          if [ "$EXISTING" != "0" ]; then
+            echo "PR $BRANCH -> $BASE já existe."
+            exit 0
+          fi
+
+          gh pr create --base "$BASE" --head "$BRANCH" \
+            --title "$BRANCH -> $BASE" \
+            --body "PR aberto automaticamente: promoção de \`$BRANCH\` para \`$BASE\`."
