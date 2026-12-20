@@ -7,10 +7,9 @@ coverage
 *.tsbuildinfo
 next-env.d.ts
 
-# variáveis de ambiente (NUNCA versionar). Só o .env.example é permitido.
+# variáveis de ambiente (NUNCA versionar)
 .env
 .env.*
-!.env.example
 
 # Vercel
 .vercel
