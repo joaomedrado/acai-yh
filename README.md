@@ -1,30 +1,52 @@
 # Açaí YH
 
-Sistema de estudo de uma sorveteria de açaí. Front end em Next.js, back end em Supabase.
+Projeto de estudo: sistema de pedidos de uma açaíteria. O front end é feito em
+**Next.js** (React + TypeScript) e o back end roda inteiro no **Supabase**.
+Todo acesso exige login; o navegador nunca fala direto com o back end, só com o Next.js.
 
 ## Ambientes
 
-| Ambiente | Branch | URL | Back end (gateway) |
+| Ambiente | Branch | Link | Back end |
 |---|---|---|---|
 | **DEV** | `develop` | https://dev-acai-yh.vercel.app | homologação |
 | **HOM** | `release` | https://hom-acai-yh.vercel.app | homologação |
 | **PROD** | `main` | https://acai-yh.vercel.app | produção |
 
-As URLs pedem login na Vercel (proteção de deploy ativa).
+### Como acessar cada link pela Vercel
+
+Os três links têm a proteção da Vercel ativa, então só quem está logado na conta do projeto abre:
+
+1. Entre em [vercel.com](https://vercel.com) com a conta dona do projeto `acai-yh`.
+2. Abra o link do ambiente desejado (tabela acima) no mesmo navegador. Se a Vercel pedir, confirme o login.
+3. Alternativa: no painel da Vercel, projeto `acai-yh` > **Deployments** > clique no deploy e use **Visit**.
+
+DEV e HOM aparecem como *Preview*; PROD aparece como *Production*.
+
+## Como inicializar
+
+Requisitos: Node.js 22+ e npm.
+
+```bash
+git clone https://github.com/joaomedrado/acai-yh.git
+cd acai-yh
+npm install
+```
+
+Crie um arquivo `.env.local` na raiz (ele é ignorado pelo git) com a variável `BFF_URL`,
+apontando para o back end de **homologação**. Peça o valor ao responsável pelo projeto.
+
+```bash
+npm run dev        # http://localhost:3000
+npm run lint       # ESLint
+npm run typecheck  # TypeScript
+npm run build      # build de produção
+```
 
 ## Fluxo de entrega
 
-1. `feature/*` -> `develop`: o PR abre sozinho no push. Após o merge: versão `dev-v*` e deploy em DEV.
-2. `develop` -> `release`: o PR abre sozinho ao fim do deploy de DEV. Após o merge: versão `hom-v*` e deploy em HOM.
-3. `release` -> `main`: o PR abre sozinho ao fim do deploy de HOM. Após o merge e a aprovação: versão `v*` e deploy em PROD.
+1. `feature/*` -> `develop`: o PR abre sozinho ao dar push. Após o merge, deploy em DEV.
+2. `develop` -> `release`: o PR abre sozinho ao fim do deploy de DEV. Após o merge, deploy em HOM.
+3. `release` -> `main`: o PR abre sozinho ao fim do deploy de HOM. Após o merge e a aprovação, deploy em PROD.
 
-As versões ficam em [Releases](../../releases). O guia de configuração está em [docs/SETUP.md](docs/SETUP.md).
+Cada deploy gera uma versão em [Releases](../../releases): `dev-v*`, `hom-v*` e `v*` (produção).
 
-## Desenvolvimento local
-
-```bash
-npm install
-npm run dev
-```
-
-Crie um `.env.local` (ignorado pelo git) com a variável `BFF_URL`.

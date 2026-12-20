@@ -31,3 +31,6 @@ secrets.*
 .vercel
 .supabase
 supabase/.temp
+
+# guia interno de configuração (não versionar)
+docs/SETUP.md
