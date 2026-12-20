@@ -4,6 +4,9 @@
 #   push em release    -> PR para main
 name: Auto PR
 
+# Título que aparece na lista de execuções (em vez da mensagem do commit)
+run-name: "PR aberto automaticamente: ${{ github.ref_name }} → ${{ github.ref_name == 'develop' && 'release' || (github.ref_name == 'release' && 'main' || 'develop') }}"
+
 on:
   push:
     branches: ['feature/**', develop, release]
