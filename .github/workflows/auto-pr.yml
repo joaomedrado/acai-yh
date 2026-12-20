@@ -1,0 +1,29 @@
+# Ao dar push numa branch feature/*, abre automaticamente o PR feature -> develop.
+name: Auto PR
+
+on:
+  push:
+    branches: ['feature/**']
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abrir PR para develop (se ainda não existir)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          EXISTING=$(gh pr list --head "$BRANCH" --base develop --state open --json number --jq 'length')
+          if [ "$EXISTING" = "0" ]; then
+            gh pr create --base develop --head "$BRANCH" \
+              --title "$BRANCH" \
+              --body "PR aberto automaticamente a partir de \`$BRANCH\`."
+          else
+            echo "PR já existe."
+          fi

@@ -1,0 +1,35 @@
+# Checagens de qualidade. Rodam em todo Pull Request e são reutilizadas pelo deploy.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, release, main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, tipos e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test --if-present
+      - name: Build (valida que o projeto compila)
+        run: npm run build
+        env:
+          # valor fictício: o build só precisa da variável existir
+          BFF_URL: https://example.invalid/functions/v1/api

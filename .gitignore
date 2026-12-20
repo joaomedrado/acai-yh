@@ -1,0 +1,21 @@
+# dependências e build
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# variáveis de ambiente (NUNCA versionar). Só o .env.example é permitido.
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
+# logs e sistema
+npm-debug.log*
+.DS_Store
+*.pem

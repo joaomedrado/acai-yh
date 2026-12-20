@@ -1,0 +1,96 @@
+# Fluxo de promoção (cada merge dispara o deploy do ambiente seguinte):
+#   feature/*  -> develop : deploy em DEV  (preview na Vercel)
+#   develop    -> release : deploy em HOM  (preview na Vercel)
+#   release    -> main    : deploy em PROD (produção na Vercel) + tag/versão no GitHub
+# DEV e HOM usam o gateway (Supabase) de homologação; só PROD usa o de produção.
+name: Deploy
+
+on:
+  push:
+    branches: [develop, release, main]
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy (${{ github.ref_name }})
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ github.ref_name == 'main' && 'prod' || (github.ref_name == 'release' && 'hom' || 'dev') }}
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      BFF_URL: ${{ vars.BFF_URL }}
+      IS_PROD: ${{ github.ref_name == 'main' && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Conferir configuração
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          for v in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID BFF_URL; do
+            if [ -z "${!v}" ]; then echo "::error::Faltando: $v"; exit 1; fi
+          done
+
+      - run: npm i -g vercel@latest
+
+      - name: Puxar configuração do projeto
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ "$IS_PROD" = "true" ]; then ENVIRONMENT=production; else ENVIRONMENT=preview; fi
+          vercel pull --yes --environment="$ENVIRONMENT" --token="$VERCEL_TOKEN"
+
+      - name: Build
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ "$IS_PROD" = "true" ]; then vercel build --prod --token="$VERCEL_TOKEN"
+          else vercel build --token="$VERCEL_TOKEN"; fi
+
+      - name: Publicar
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ "$IS_PROD" = "true" ]; then FLAG=--prod; else FLAG=; fi
+          URL=$(vercel deploy --prebuilt $FLAG --token="$VERCEL_TOKEN" -e BFF_URL="$BFF_URL")
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "### Deploy ${{ github.ref_name }}: $URL" >> "$GITHUB_STEP_SUMMARY"
+
+  # Só na main: cria a tag e a release no GitHub (versionamento do código em produção)
+  version:
+    name: Versionar (tag + release)
+    if: github.ref_name == 'main'
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Criar tag e release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          BASE=$(node -p "require('./package.json').version")
+          TAG="v${BASE}.${RUN_NUMBER}"
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
