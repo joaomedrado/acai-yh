@@ -32,9 +32,6 @@ cd acai-yh
 npm install
 ```
 
-Crie um arquivo `.env.local` na raiz (ele é ignorado pelo git) com a variável `BFF_URL`,
-apontando para o back end de **homologação**. Peça o valor ao responsável pelo projeto.
-
 ```bash
 npm run dev        # http://localhost:3000
 npm run lint       # ESLint
