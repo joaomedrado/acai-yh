@@ -34,7 +34,6 @@ jobs:
     env:
       # Secret do ambiente (mascarado nos logs). NÃO usar vars.*: variáveis aparecem em texto puro.
       BFF_URL: ${{ secrets.BFF_URL }}
-      APP_ENV: ${{ github.ref_name == 'main' && 'prod' || (github.ref_name == 'release' && 'hom' || 'dev') }}
       IS_PROD: ${{ github.ref_name == 'main' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4

@@ -3,14 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/aplicar-environment.mjs hom",
     "dev": "next dev",
-    "prebuild": "node scripts/aplicar-environment.mjs",
     "build": "next build",
     "start": "next start",
-    "prelint": "node scripts/aplicar-environment.mjs",
     "lint": "eslint",
-    "pretypecheck": "node scripts/aplicar-environment.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

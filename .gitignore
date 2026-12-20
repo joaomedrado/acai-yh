@@ -34,9 +34,3 @@ supabase/.temp
 
 # guia interno de configuração (não versionar)
 docs/SETUP.md
-
-# arquivos de ambiente com a URL real (NUNCA versionar)
-environment/environment.ts
-environment/environment.dev.ts
-environment/environment.hom.ts
-environment/environment.prod.ts
