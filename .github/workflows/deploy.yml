@@ -1,7 +1,8 @@
 # Fluxo de promoção (cada merge dispara o deploy do ambiente seguinte):
 #   feature/*  -> develop : deploy em DEV  (preview na Vercel)
 #   develop    -> release : deploy em HOM  (preview na Vercel)
-#   release    -> main    : deploy em PROD (produção na Vercel) + tag/versão no GitHub
+#   release    -> main    : deploy em PROD (produção na Vercel)
+# Todo deploy gera também uma tag/release própria do ambiente (job "version").
 # DEV e HOM usam o gateway (Supabase) de homologação; só PROD usa o de produção.
 name: Deploy
 
@@ -76,21 +77,30 @@ jobs:
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "### Deploy ${{ github.ref_name }}: $URL" >> "$GITHUB_STEP_SUMMARY"
 
-  # Só na main: cria a tag e a release no GitHub (versionamento do código em produção)
+  # Versiona o código a cada deploy, uma linha de versões por ambiente:
+  #   DEV  (develop) -> dev-v<versão>.<n>   (pré-release)
+  #   HOM  (release) -> hom-v<versão>.<n>   (pré-release)
+  #   PROD (main)    -> v<versão>.<n>       (release oficial)
   version:
     name: Versionar (tag + release)
-    if: github.ref_name == 'main'
     needs: deploy
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Criar tag e release
+      - name: Criar tag e release do ambiente
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_NUMBER: ${{ github.run_number }}
+          BRANCH: ${{ github.ref_name }}
+          DEPLOY_URL: ${{ needs.deploy.outputs.url }}
         run: |
           BASE=$(node -p "require('./package.json').version")
-          TAG="v${BASE}.${RUN_NUMBER}"
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          case "$BRANCH" in
+            main)    TAG="v${BASE}.${RUN_NUMBER}";     ENV_NAME=PROD; FLAGS="--latest" ;;
+            release) TAG="hom-v${BASE}.${RUN_NUMBER}"; ENV_NAME=HOM;  FLAGS="--prerelease" ;;
+            *)       TAG="dev-v${BASE}.${RUN_NUMBER}"; ENV_NAME=DEV;  FLAGS="--prerelease" ;;
+          esac
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$ENV_NAME $TAG" \
+            --generate-notes --notes "Deploy em $ENV_NAME: $DEPLOY_URL" $FLAGS
