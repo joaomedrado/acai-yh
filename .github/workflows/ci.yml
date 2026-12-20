@@ -18,6 +18,9 @@ jobs:
     name: Lint, tipos e build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # valor fictício: os scripts só precisam da variável existir
+      BFF_URL: https://example.invalid/functions/v1/api
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,6 +33,3 @@ jobs:
       - run: npm test --if-present
       - name: Build (valida que o projeto compila)
         run: npm run build
-        env:
-          # valor fictício: o build só precisa da variável existir
-          BFF_URL: https://example.invalid/functions/v1/api

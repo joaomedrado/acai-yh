@@ -34,3 +34,6 @@ supabase/.temp
 
 # guia interno de configuração (não versionar)
 docs/SETUP.md
+
+# gerado a partir de BFF_URL (equivalente ao environment.ts do Angular)
+environment/environment.ts
