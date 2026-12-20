@@ -18,3 +18,16 @@ next-env.d.ts
 npm-debug.log*
 .DS_Store
 *.pem
+
+# segredos, IDs e anotações com valores reais (NUNCA versionar)
+*.local.md
+*.private.*
+docs/*.local.*
+*.key
+*.p12
+*.pfx
+secrets.*
+.secrets
+.vercel
+.supabase
+supabase/.temp
