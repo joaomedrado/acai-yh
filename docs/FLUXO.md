@@ -5,4 +5,4 @@
 3. PR `develop` -> `release`: após o merge, deploy em HOM.
 4. PR `release` -> `main`: após o merge, deploy em PROD e tag/release no GitHub.
 
-Variáveis de ambiente ficam em `.env.local` (ignorado pelo git). Use `.env.example` como modelo.
+Variáveis de ambiente ficam em `.env.local` (ignorado pelo git).
