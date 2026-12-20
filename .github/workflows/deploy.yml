@@ -104,3 +104,41 @@ jobs:
           esac
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$ENV_NAME $TAG" \
             --generate-notes --notes "Deploy em $ENV_NAME: $DEPLOY_URL" $FLAGS
+
+  # Última etapa: só depois do deploy e do versionamento concluídos, abre o PR
+  # da próxima etapa (develop -> release, release -> main).
+  open-next-pr:
+    name: Abrir PR da próxima etapa
+    if: github.ref_name != 'main'
+    needs: [deploy, version]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Abrir PR (se necessário)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$BRANCH" = "develop" ]; then BASE=release; else BASE=main; fi
+
+          git fetch origin "$BASE"
+          AHEAD=$(git rev-list --count "origin/$BASE..origin/$BRANCH")
+          if [ "$AHEAD" = "0" ]; then
+            echo "Nada novo em $BRANCH para $BASE."
+            exit 0
+          fi
+
+          EXISTING=$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq 'length')
+          if [ "$EXISTING" != "0" ]; then
+            echo "PR $BRANCH -> $BASE já existe."
+            exit 0
+          fi
+
+          gh pr create --base "$BASE" --head "$BRANCH" \
+            --title "$BRANCH -> $BASE" \
+            --body "PR aberto automaticamente após o deploy e o versionamento de \`$BRANCH\`."
