@@ -4,14 +4,6 @@ Projeto de estudo: sistema de pedidos de uma açaíteria. O front end é feito e
 **Next.js** (React + TypeScript) e o back end roda inteiro no **Supabase**.
 Todo acesso exige login; o navegador nunca fala direto com o back end, só com o Next.js.
 
-## Ambientes
-
-| Ambiente | Branch | Link | Back end |
-|---|---|---|---|
-| **DEV** | `develop` | https://dev-acai-yh.vercel.app | homologação |
-| **HOM** | `release` | https://hom-acai-yh.vercel.app | homologação |
-| **PROD** | `main` | https://acai-yh.vercel.app | produção |
-
 ### Como acessar cada link pela Vercel
 
 Os três links têm a proteção da Vercel ativa, então só quem está logado na conta do projeto abre:
@@ -31,9 +23,6 @@ git clone https://github.com/joaomedrado/acai-yh.git
 cd acai-yh
 npm install
 ```
-
-Crie um arquivo `.env.local` na raiz (ele é ignorado pelo git) com a variável `BFF_URL`,
-apontando para o back end de **homologação**. Peça o valor ao responsável pelo projeto.
 
 ```bash
 npm run dev        # http://localhost:3000
