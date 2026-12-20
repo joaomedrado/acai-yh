@@ -49,3 +49,4 @@ npm run build      # build de produção
 3. `release` -> `main`: o PR abre sozinho ao fim do deploy de HOM. Após o merge e a aprovação, deploy em PROD.
 
 Cada deploy gera uma versão em [Releases](../../releases): `dev-v*`, `hom-v*` e `v*` (produção).
+
