@@ -1,15 +1,14 @@
-# Abre automaticamente o PR da próxima etapa do fluxo:
-#   push em feature/*  -> PR para develop
-#   push em develop    -> PR para release
-#   push em release    -> PR para main
+# Abre automaticamente o PR feature/* -> develop.
+# Os PRs de promoção (develop -> release e release -> main) são abertos pelo
+# deploy.yml, somente DEPOIS que o deploy e o versionamento do ambiente terminam.
 name: Auto PR
 
 # Título que aparece na lista de execuções (em vez da mensagem do commit)
-run-name: "PR aberto automaticamente: ${{ github.ref_name }} → ${{ github.ref_name == 'develop' && 'release' || (github.ref_name == 'release' && 'main' || 'develop') }}"
+run-name: "PR aberto automaticamente: ${{ github.ref_name }} → develop"
 
 on:
   push:
-    branches: ['feature/**', develop, release]
+    branches: ['feature/**']
 
 permissions:
   contents: read
@@ -27,11 +26,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
         run: |
-          case "$BRANCH" in
-            develop) BASE=release ;;
-            release) BASE=main ;;
-            *)       BASE=develop ;;
-          esac
+          BASE=develop
 
           # só abre se a branch tem commits que a base ainda não tem
           git fetch origin "$BASE"
