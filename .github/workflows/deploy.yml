@@ -32,8 +32,10 @@ jobs:
     timeout-minutes: 15
     environment: ${{ github.ref_name == 'main' && 'prod' || (github.ref_name == 'release' && 'hom' || 'dev') }}
     env:
-      # Secret do ambiente (mascarado nos logs). NÃO usar vars.*: variáveis aparecem em texto puro.
-      BFF_URL: ${{ secrets.BFF_URL }}
+      # Secrets do ambiente (mascarados nos logs). NÃO usar vars.*: variáveis aparecem em texto puro.
+      NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
       IS_PROD: ${{ github.ref_name == 'main' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +48,7 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          for v in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID BFF_URL; do
+          for v in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID NEXT_PUBLIC_API_URL SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
             if [ -z "${!v}" ]; then echo "::error::Faltando: $v"; exit 1; fi
           done
 
@@ -78,7 +80,10 @@ jobs:
         run: |
           if [ "$IS_PROD" = "true" ]; then FLAG=--prod; else FLAG=; fi
           ERR=$(mktemp)
-          if ! URL=$(vercel deploy --prebuilt $FLAG --token="$VERCEL_TOKEN" -e BFF_URL="$BFF_URL" 2>"$ERR"); then
+          if ! URL=$(vercel deploy --prebuilt $FLAG --token="$VERCEL_TOKEN" \
+            -e NEXT_PUBLIC_API_URL="$NEXT_PUBLIC_API_URL" \
+            -e SUPABASE_URL="$SUPABASE_URL" \
+            -e SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" 2>"$ERR"); then
             echo "::error::Falha ao publicar. Detalhes (sem URLs):"
             sed -E 's#https?://[^[:space:]]+#<url>#g' "$ERR"
             exit 1

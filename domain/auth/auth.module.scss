@@ -1,0 +1,50 @@
+// Só o que o Tailwind não resolve na tela de auth.
+// Usado por hero-carrossel. Cores vêm das variáveis de app/globals.css.
+
+@keyframes preencher {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
+
+// O fim desta animação avança o slide (onAnimationEnd).
+.preenchimento[data-estado="atual"] {
+  animation: preencher 5s linear forwards;
+}
+
+[data-pausado="true"] .preenchimento[data-estado="atual"] {
+  animation-play-state: paused;
+}
+
+// Degradê com quatro paradas em px, da base para cima.
+.degrade {
+  --roxo: var(--color-primary-strong);
+
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--roxo) 90%, transparent) 0,
+    color-mix(in srgb, var(--roxo) 78%, transparent) 90px,
+    color-mix(in srgb, var(--roxo) 60%, transparent) 150px,
+    color-mix(in srgb, var(--roxo) 0%, transparent) 240px
+  );
+
+  @media (width >= 48rem) {
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--roxo) 90%, transparent) 0,
+      color-mix(in srgb, var(--roxo) 78%, transparent) 90px,
+      color-mix(in srgb, var(--roxo) 60%, transparent) 170px,
+      color-mix(in srgb, var(--roxo) 0%, transparent) 320px
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preenchimento[data-estado="atual"] {
+    animation: none;
+  }
+}
