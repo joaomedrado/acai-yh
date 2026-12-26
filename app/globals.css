@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* Altura baixa no celular: hero e toast usam a mesma regra. */
+@custom-variant short (@media (width < 48rem) and (height <= 700px));
+
+/* Fontes: o next/font cria --font-baloo e --font-atkinson no <html>. */
+@theme inline {
+  --font-display: var(--font-baloo), Georgia, serif;
+  --font-body: var(--font-atkinson), system-ui, sans-serif;
+}
+
+/* static: gera todas as variáveis, porque os SCSS Modules também as leem. */
+@theme static {
+  /* Só as cores da marca existem como classe. */
+  --color-*: initial;
+  --color-bg: #fbf7f0;
+  --color-surface: #ffffff;
+  --color-text: #2a1240;
+  --color-text-muted: #655574;
+  --color-border: #8f7aa8;
+  --color-border-soft: #e8def1;
+  --color-primary: #5b2a86;
+  --color-primary-hover: #4a1f70;
+  --color-primary-strong: #3f1766;
+  --color-primary-soft: #f1e8f8;
+  --color-primary-ring: #cdb3e6;
+  --color-on-primary: #fbf7f0;
+  --color-on-primary-muted: #e2d2f0;
+  --color-success-bg: #ddf2e3;
+  --color-success-text: #17613a;
+  --color-success-dot: #2e9560;
+  --color-warning-bg: #fdf0d5;
+  --color-warning-text: #7a4b00;
+  --color-error: #b3261e;
+  --color-error-bg: #fdecea;
+  --color-error-border: #f2b8b5;
+  --color-disabled-bg: #e6ddee;
+  --color-disabled-text: #6f6280;
+
+  /* Raios: os mesmos valores e nomes de hoje. Pílula é rounded-full. */
+  --radius-*: initial;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+
+  /* Sombras */
+  --shadow-field: 0 2px 8px rgb(63 23 102 / 5%);
+  --shadow-toast: 0 12px 32px rgb(63 23 102 / 18%);
+  --shadow-card: 0 16px 40px rgb(63 23 102 / 8%);
+
+  /* Tamanhos que o Tailwind não tem */
+  --text-badge: 0.8125rem;
+  --text-badge--line-height: 1.125rem;
+  --text-badge--letter-spacing: 0.01em;
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.25rem;
+  --text-display-xs: 1.75rem;
+  --text-display-xs--line-height: 2rem;
+  --text-display-xs--letter-spacing: -0.01em;
+  --text-display-sm: 2rem;
+  --text-display-sm--line-height: 2.25rem;
+  --text-display-sm--letter-spacing: -0.01em;
+  --text-display-md: 2.125rem;
+  --text-display-md--line-height: 2.375rem;
+  --text-display-md--letter-spacing: -0.01em;
+  --text-display-lg: 2.5rem;
+  --text-display-lg--line-height: 2.75rem;
+  --text-display-lg--letter-spacing: -0.01em;
+  --text-display-xl: 2.75rem;
+  --text-display-xl--line-height: 3rem;
+  --text-display-xl--letter-spacing: -0.01em;
+
+  /* Curvas: a da marca e as duas do CSS padrão, já usadas no projeto. */
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.58, 1);
+  --ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --default-transition-timing-function: ease;
+
+  /* Safe Areas */
+  --spacing-safe-t: env(safe-area-inset-top, 0px);
+  --spacing-safe-r: env(safe-area-inset-right, 0px);
+  --spacing-safe-b: env(safe-area-inset-bottom, 0px);
+  --spacing-safe-l: env(safe-area-inset-left, 0px);
+}
+
+@layer base {
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-atkinson), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
