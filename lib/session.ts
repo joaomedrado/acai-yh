@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import type { IToken } from "@/interface/auth/IToken";
+import type { IToken } from "@/interface/auth/server/IToken";
 
 // Dono do cookie de sessão: nome, opções e formato do valor ficam aqui.
 // O next/headers já impede o import em componente client (o build quebra).

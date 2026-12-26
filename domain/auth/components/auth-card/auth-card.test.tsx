@@ -11,7 +11,7 @@ describe("AuthCard", () => {
       <AuthCard
         badge="Bem-vindo de volta"
         title="Entrar"
-        subtitle="Use seu usuário ou e-mail para continuar."
+        subtitle="Use seu e-mail para continuar."
         footerText="Ainda não tem conta?"
         linkLabel="Criar conta"
         linkHref="/auth/sign-up"
@@ -22,7 +22,7 @@ describe("AuthCard", () => {
 
     expect(screen.getByText("Bem-vindo de volta")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Entrar" })).toBeTruthy();
-    expect(screen.getByText("Use seu usuário ou e-mail para continuar.")).toBeTruthy();
+    expect(screen.getByText("Use seu e-mail para continuar.")).toBeTruthy();
     expect(screen.getByText("Formulário")).toBeTruthy();
     expect(screen.getByText(/Ainda não tem conta\?/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Criar conta" }).getAttribute("href")).toBe(

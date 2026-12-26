@@ -1,5 +1,5 @@
-import { ISignIn } from "@/interface/auth/ISignIn";
-import { ISignUp } from "@/interface/auth/ISignUp";
+import { ISignIn } from "@/interface/auth/server/ISignIn";
+import { ISignUp } from "@/interface/auth/server/ISignUp";
 import { env } from "@/lib/env";
 
 export class AuthService {

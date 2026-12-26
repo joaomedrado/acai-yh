@@ -13,27 +13,10 @@ import {
   type ReactNode,
   type TransitionEvent,
 } from "react";
-
-type ToastType = "success" | "error" | "warning" | "information";
-
-interface IToastOptions {
-  type: ToastType;
-  title: string;
-  description?: string;
-  action?: { label: string; onClick: () => void };
-}
-
-interface IToast extends IToastOptions {
-  id: number;
-  state: "open" | "closing";
-  // Muda quando a mesma mensagem chega de novo, para reiniciar o tempo.
-  repeat: number;
-}
-
-interface IToastContext {
-  showToast: (options: IToastOptions) => void;
-  clearToasts: () => void;
-}
+import type { IToast } from "@/interface/components/toast/client/IToast";
+import type { IToastCardProps } from "@/interface/components/toast/client/IToastCardProps";
+import type { IToastContext } from "@/interface/components/toast/client/IToastContext";
+import type { IToastOptions } from "@/interface/components/toast/client/IToastOptions";
 
 // Classes completas por tipo: o Tailwind não encontra nomes montados com variável.
 const TOAST_TYPES = {
@@ -97,14 +80,6 @@ export const useToast = () => {
 
   return context;
 };
-
-interface IToastCardProps {
-  toast: IToast;
-  // Quantos toasts esperam a vez (só aparece no mobile).
-  waiting: number;
-  onClose: (id: number) => void;
-  onRemove: (id: number) => void;
-}
 
 const ToastCard = ({ toast, waiting, onClose, onRemove }: IToastCardProps) => {
   const { id, state, repeat, title, description, action } = toast;
