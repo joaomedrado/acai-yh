@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { authFacade } from "@/facade/auth/auth.facade";
-import type { IToken } from "@/interface/auth/IToken";
+import type { IToken } from "@/interface/auth/server/IToken";
 import { ApiError } from "@/lib/api-error";
 import { session } from "@/lib/session";
 

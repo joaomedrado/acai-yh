@@ -1,14 +1,4 @@
-import type { ReactNode } from "react";
-
-interface IAuthCardProps {
-  badge: string;
-  title: string;
-  subtitle: string;
-  footerText: string;
-  linkLabel: string;
-  linkHref: string;
-  children: ReactNode;
-}
+import type { IAuthCardProps } from "@/interface/auth/client/IAuthCardProps";
 
 export const AuthCard = ({
   badge,

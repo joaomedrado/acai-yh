@@ -23,7 +23,7 @@ describe("SignIn", () => {
     render(<SignIn />, { wrapper: ToastProvider });
 
     expect(screen.getByRole("heading", { name: "Entrar" })).toBeTruthy();
-    expect(screen.getByLabelText("Usuário ou e-mail")).toBeTruthy();
+    expect(screen.getByLabelText("E-mail")).toBeTruthy();
     expect(screen.getByLabelText("Senha")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Entrar" })).toBeTruthy();
   });
