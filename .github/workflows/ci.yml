@@ -31,5 +31,7 @@ jobs:
       - name: Build (valida que o projeto compila)
         run: npm run build
         env:
-          # valor fictício: o build só precisa da variável existir
-          BFF_URL: https://example.invalid/functions/v1/api
+          # valores fictícios: o build só precisa das variáveis existirem
+          NEXT_PUBLIC_API_URL: https://example.invalid/functions/v1/api
+          SUPABASE_URL: https://example.invalid
+          SUPABASE_PUBLISHABLE_KEY: chave-ficticia
