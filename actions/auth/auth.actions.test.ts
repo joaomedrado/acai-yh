@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { authFacade } from "@/facade/auth/auth.facade";
-import type { IToken } from "@/interface/auth/IToken";
+import type { IToken } from "@/interface/auth/server/IToken";
 import { ApiError } from "@/lib/api-error";
 import { session } from "@/lib/session";
 import { signUpAction, signInAction, signOutAction } from "./auth.actions";

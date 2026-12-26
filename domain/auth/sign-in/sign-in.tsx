@@ -8,7 +8,7 @@ import { signInAction } from "@/actions/auth/auth.actions";
 import { Button } from "@/components/button/button";
 import { Input } from "@/components/input/input";
 import { useToast } from "@/components/toast/toast";
-import { ISignIn } from "@/interface/auth/ISignIn";
+import { ISignIn } from "@/interface/auth/server/ISignIn";
 import { Form } from "../../../components/form/form";
 import { AuthCard } from "../components/auth-card/auth-card";
 import { signInSchema } from "./sign-in.schema";
@@ -63,17 +63,17 @@ export const SignIn = () =>
     <AuthCard
       badge="Bem-vindo de volta"
       title="Entrar"
-      subtitle="Use seu usuário ou e-mail para continuar."
+      subtitle="Use seu e-mail para continuar."
       footerText="Ainda não tem conta?"
       linkLabel="Criar conta"
       linkHref="/auth/sign-up"
     >
       <Form onSubmit={handleSubmit(onValid)}>
         <Input
-          label="Usuário ou e-mail"
+          label="E-mail"
           type="text"
           autoComplete="username"
-          placeholder="seu usuário ou e-mail"
+          placeholder="voce@email.com"
           error={errors.email?.message}
           {...register("email")}
         />

@@ -1,6 +1,6 @@
-import { ISignIn } from "@/interface/auth/ISignIn";
-import { ISignUp } from "@/interface/auth/ISignUp";
-import { IToken } from "@/interface/auth/IToken";
+import { ISignIn } from "@/interface/auth/server/ISignIn";
+import { ISignUp } from "@/interface/auth/server/ISignUp";
+import { IToken } from "@/interface/auth/server/IToken";
 import { ApiError } from "@/lib/api-error";
 import { authService, type AuthService } from "@/service/auth.service";
 

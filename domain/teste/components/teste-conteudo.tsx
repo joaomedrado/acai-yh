@@ -1,17 +1,11 @@
-import type { IHealth } from "@/interface/teste/IHealth";
-import type { IHealthError } from "@/interface/teste/IHealthError";
+import type { HealthStatus } from "@/interface/teste/client/HealthStatus";
+import type { IStatusView } from "@/interface/teste/client/IStatusView";
+import type { ITesteConteudoProps } from "@/interface/teste/client/ITesteConteudoProps";
 import styles from "../teste.module.scss";
 import { StatusBadge } from "./status-badge";
 
-type HealthResult = { ok: true; data: IHealth } | ({ ok: false } & IHealthError);
-
-type StatusView = {
-  online: boolean;
-  label: string;
-};
-
 // Regra de negócio da tela: como cada resultado da facade vira texto.
-const describeHealth = (result: HealthResult): StatusView => {
+const describeHealth = (result: HealthStatus): IStatusView => {
   if (result.ok) {
     return result.data.online
       ? { online: true, label: "API online" }
@@ -28,13 +22,9 @@ const describeHealth = (result: HealthResult): StatusView => {
   }
 };
 
-type TesteConteudoProps = {
-  result: HealthResult;
-};
-
 // Componente SÍNCRONO: recebe o dado pronto e decide o que mostrar.
 // Por ser síncrono, dá para testar com Vitest + Testing Library (async não dá).
-export const TesteConteudo = ({ result }: TesteConteudoProps) => {
+export const TesteConteudo = ({ result }: ITesteConteudoProps) => {
   const view = describeHealth(result);
 
   return (

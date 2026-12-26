@@ -2,21 +2,9 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
+import type { IHeroCarrosselProps } from "@/interface/auth/client/IHeroCarrosselProps";
+import type { ISlide } from "@/interface/auth/client/ISlide";
 import styles from "../../auth.module.scss";
-
-export interface ISlide {
-  id: string;
-  // Texto alternativo da foto.
-  alt: string;
-  // Caminho da foto em /public. A foto cobre todo o hero.
-  imagem: string;
-  titulo: string;
-  descricao: string;
-}
-
-interface IHeroCarrosselProps {
-  slides?: ISlide[];
-}
 
 const SLIDES_PADRAO: ISlide[] = [
   {
@@ -31,6 +19,7 @@ const SLIDES_PADRAO: ISlide[] = [
     alt: "Mulher saboreando um copo de açaí",
     imagem: "/auth/Gemini_Generated_Image_f4976518bc6ef7f3.jpeg",
     titulo: "Cremoso até a última colherada.",
+    tituloMobile: "É de fechar os olhos.",
     descricao: "Para aproveitar sem pressa.",
   },
   {
@@ -38,6 +27,7 @@ const SLIDES_PADRAO: ISlide[] = [
     alt: "Crianças mostrando um copo de açaí em camadas",
     imagem: "/auth/Gemini_Generated_Image_b94849cd6c8ebc68.jpeg",
     titulo: "Monte as camadas e capriche nas frutas.",
+    tituloMobile: "Olha essas camadas!",
     descricao: "Morango, banana e kiwi são um bom começo.",
   },
 ];
@@ -274,7 +264,14 @@ export const HeroCarrossel = ({ slides = SLIDES_PADRAO }: IHeroCarrosselProps) =
         key={slideAtual.id}
       >
         <p className="font-display text-display-xs font-extrabold text-balance short:text-2xl/7 md:text-display-md lg:text-display-xl">
-          {slideAtual.titulo}
+          {slideAtual.tituloMobile ? (
+            <>
+              <span className="md:hidden">{slideAtual.tituloMobile}</span>
+              <span className="hidden md:inline">{slideAtual.titulo}</span>
+            </>
+          ) : (
+            slideAtual.titulo
+          )}
         </p>
         <p className="mt-1 text-base/5.5 short:hidden md:mt-2 md:text-lg/6.5">
           {slideAtual.descricao}

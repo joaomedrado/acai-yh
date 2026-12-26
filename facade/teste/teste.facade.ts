@@ -1,4 +1,4 @@
-import type { IHealth } from "@/interface/teste/IHealth";
+import type { IHealth } from "@/interface/teste/server/IHealth";
 import { ApiError } from "@/lib/api-error";
 import { testeService, type TesteService } from "@/service/teste.service";
 

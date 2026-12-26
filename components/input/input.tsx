@@ -1,14 +1,10 @@
 "use client";
 
-import { useId, useState, type ComponentProps } from "react";
+import { useId, useState } from "react";
+import type { IInputProps } from "@/interface/components/input/client/IInputProps";
 
 const INPUT_CLASSES =
   "h-13 w-full rounded-md border-[1.5px] border-primary-ring bg-surface px-4.5 text-base font-medium text-text shadow-field outline-hidden transition-[border-color,box-shadow] duration-180 ease-out placeholder:font-normal placeholder:text-text-muted not-aria-invalid:enabled:hover:border-border focus-visible:border-primary not-aria-invalid:enabled:focus-visible:border-primary focus-visible:shadow-none focus-visible:ring-4 focus-visible:ring-primary-ring/45 aria-invalid:border-error aria-invalid:focus-visible:ring-error-border/55 disabled:cursor-not-allowed disabled:border-border-soft disabled:bg-primary-soft disabled:text-disabled-text disabled:shadow-none motion-reduce:transition-none";
-
-interface IInputProps extends ComponentProps<"input"> {
-  label: string;
-  error?: string;
-}
 
 export const Input = ({ label, error, id, type, className, ...props }: IInputProps) => {
   const generatedId = useId();

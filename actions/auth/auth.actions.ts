@@ -3,13 +3,13 @@
 import { signInSchema } from "@/domain/auth/sign-in/sign-in.schema";
 import { signUpSchema } from "@/domain/auth/sign-up/sign-up.schema";
 import { authFacade } from "@/facade/auth/auth.facade";
-import type { IActionResult } from "@/interface/auth/IActionResult";
-import type { ISignIn } from "@/interface/auth/ISignIn";
-import type { ISignUp } from "@/interface/auth/ISignUp";
+import type { IAction } from "@/interface/auth/server/IAction";
+import type { ISignIn } from "@/interface/auth/server/ISignIn";
+import type { ISignUp } from "@/interface/auth/server/ISignUp";
 import { ApiError } from "@/lib/api-error";
 import { session } from "@/lib/session";
 
-export const signInAction = async (credentials: ISignIn): Promise<IActionResult> => {
+export const signInAction = async (credentials: ISignIn): Promise<IAction> => {
   // A action é um endpoint público: o navegador pode enviar qualquer coisa, sem passar pelo formulário.
   const parsed = signInSchema.safeParse(credentials);
   if (!parsed.success) return toValidationFailure(parsed.error.issues[0].message);
@@ -24,7 +24,7 @@ export const signInAction = async (credentials: ISignIn): Promise<IActionResult>
   }
 };
 
-export const signUpAction = async (newUser: ISignUp): Promise<IActionResult> => {
+export const signUpAction = async (newUser: ISignUp): Promise<IAction> => {
   // Confirmar a senha é do formulário: aqui ela só completa o schema.
   const parsed = signUpSchema.safeParse({
     fullName: newUser?.data?.full_name,
@@ -47,7 +47,7 @@ export const signUpAction = async (newUser: ISignUp): Promise<IActionResult> => 
   }
 };
 
-export const signOutAction = async (): Promise<IActionResult> => {
+export const signOutAction = async (): Promise<IAction> => {
   try {
     const token = await session.ler();
 
@@ -67,13 +67,13 @@ export const signOutAction = async (): Promise<IActionResult> => {
   }
 };
 
-const toValidationFailure = (message: string): IActionResult => ({
+const toValidationFailure = (message: string): IAction => ({
   ok: false,
   code: "validation_error",
   message,
 });
 
-const toFailure = (error: unknown): IActionResult => {
+const toFailure = (error: unknown): IAction => {
   if (error instanceof ApiError) {
     return { ok: false, code: error.code, message: error.message };
   }
