@@ -1,9 +1,6 @@
 import Link from "next/link";
-import { JourneyLayout } from "@/components/journey-layout/journey-layout";
+import { Layout } from "@/components/layout/layout";
 import type { IAuthCardProps } from "@/interface/auth/client/IAuthCardProps";
-
-const CARD_CLASSES =
-  "transition-opacity duration-200 ease-out group-data-[moved=true]/auth:max-md:starting:opacity-0 motion-reduce:transition-none md:max-w-110 md:gap-7 md:rounded-lg md:border md:border-border-soft md:bg-surface md:p-7 md:shadow-card lg:p-10";
 
 export const AuthCard = ({
   title,
@@ -44,27 +41,22 @@ export const AuthCard = ({
 
   if (backHref) {
     return (
-      <JourneyLayout
-        className={CARD_CLASSES}
-        backHref={backHref}
-        footer={
-          <>
-            {/* Na web, o botão fica a 20px dos campos, como em Entrar. */}
-            <div className="md:-mt-2">{action}</div>
-            {link}
-          </>
-        }
+      <Layout
+        className="transition-opacity duration-200 ease-out group-data-[moved=true]/auth:max-md:starting:opacity-0 motion-reduce:transition-none md:max-w-110 md:gap-7 md:rounded-lg md:border md:border-border-soft md:bg-surface md:p-7 md:shadow-card lg:p-10"
+        header={{ backHref }}
+        footer={{
+          action: action && { ...action, className: "md:-mt-2" },
+          content: link,
+        }}
       >
         {heading}
         {children}
-      </JourneyLayout>
+      </Layout>
     );
   }
 
   return (
-    <div
-      className={`flex w-full flex-1 flex-col gap-5 px-6 pt-8 pb-6 md:flex-initial ${CARD_CLASSES}`}
-    >
+    <div className="flex w-full flex-1 flex-col gap-5 px-6 pt-8 pb-6 md:flex-initial transition-opacity duration-200 ease-out group-data-[moved=true]/auth:max-md:starting:opacity-0 motion-reduce:transition-none md:max-w-110 md:gap-7 md:rounded-lg md:border md:border-border-soft md:bg-surface md:p-7 md:shadow-card lg:p-10">
       {heading}
       {children}
       {link}

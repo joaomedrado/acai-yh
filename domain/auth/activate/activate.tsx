@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { activateAccountAction, resendCodeAction } from "@/actions/auth/auth.actions";
-import { Button } from "@/components/button/button";
 import { CodeInput } from "@/components/code-input/code-input";
 import { Form } from "@/components/form/form";
 import { useToast } from "@/components/toast/toast";
@@ -110,11 +109,12 @@ export const Activate = ({ email, secondsToResend }: IActivateProps) => {
       linkLabel="Voltar ao cadastro"
       linkHref="/auth/sign-up"
       backHref="/auth/sign-up"
-      action={
-        <Button type="submit" form={formId} disabled={loading || code.length < CODE_LENGTH}>
-          {loading ? "Ativando..." : "Ativar conta"}
-        </Button>
-      }
+      action={{
+        type: "submit",
+        form: formId,
+        disabled: loading || code.length < CODE_LENGTH,
+        children: loading ? "Ativando..." : "Ativar conta",
+      }}
     >
       <Form className="flex-1 md:flex-initial" id={formId} onSubmit={handleSubmit}>
         <div className="my-auto flex flex-col gap-6 py-6 md:my-0 md:py-0">

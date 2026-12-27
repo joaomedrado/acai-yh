@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { signUpAction } from "@/actions/auth/auth.actions";
-import { Button } from "@/components/button/button";
 import { Input } from "@/components/input/input";
 import { useToast } from "@/components/toast/toast";
 import { Form } from "../../../components/form/form";
@@ -44,7 +43,6 @@ export const SignUp = () => {
       type: "error",
       title: "Não foi possível criar a conta",
       description: result.message ?? "Erro inesperado. Tente novamente.",
-      // Só falha de conexão oferece nova tentativa, com os mesmos dados.
       action:
         result.code === "network_error"
           ? {
@@ -68,11 +66,12 @@ export const SignUp = () => {
       linkLabel="Entrar"
       linkHref="/auth/sign-in"
       backHref="/auth/sign-in"
-      action={
-        <Button type="submit" form={formId} disabled={loading || !isValid}>
-          {loading ? "Criando conta..." : "Criar conta"}
-        </Button>
-      }
+      action={{
+        type: "submit",
+        form: formId,
+        disabled: loading || !isValid,
+        children: loading ? "Criando conta..." : "Criar conta",
+      }}
     >
       <Form id={formId} onSubmit={handleSubmit(onValid)}>
         <Input

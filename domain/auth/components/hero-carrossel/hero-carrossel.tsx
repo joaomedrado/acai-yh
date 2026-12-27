@@ -39,12 +39,6 @@ const TOQUE_LONGO_MS = 250;
 // Distância mínima (px) na horizontal para o gesto contar como arrastar.
 const ARRASTO_MIN_PX = 40;
 
-const ZONA =
-  "group/zona absolute inset-y-0 z-3 cursor-pointer touch-pan-y select-none focus-visible:rounded-lg focus-visible:outline-3 focus-visible:-outline-offset-6 focus-visible:outline-surface";
-
-const SETA =
-  "absolute top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-on-primary/92 text-primary-strong opacity-0 transition-opacity duration-180 ease-out group-hover/hero:opacity-100 group-focus-visible/zona:opacity-100 motion-reduce:transition-none md:grid";
-
 const ICONE = {
   viewBox: "0 0 24 24",
   "aria-hidden": true,
@@ -188,26 +182,26 @@ export const HeroCarrossel = ({ slides = SLIDES_PADRAO }: IHeroCarrosselProps) =
       {temVarios && (
         <>
           <button
-            className={`${ZONA} left-0 w-[35%]`}
+            className="group/zona absolute inset-y-0 z-3 cursor-pointer touch-pan-y select-none focus-visible:rounded-lg focus-visible:outline-3 focus-visible:-outline-offset-6 focus-visible:outline-surface left-0 w-[35%]"
             type="button"
             aria-label="Slide anterior"
             onClick={() => tocar(atual - 1)}
             {...gestos}
           >
-            <span className={`${SETA} left-4`}>
+            <span className="absolute top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-on-primary/92 text-primary-strong opacity-0 transition-opacity duration-180 ease-out group-hover/hero:opacity-100 group-focus-visible/zona:opacity-100 motion-reduce:transition-none md:grid left-4">
               <svg className="size-5" {...ICONE}>
                 <path d="M15 5l-7 7 7 7" />
               </svg>
             </span>
           </button>
           <button
-            className={`${ZONA} right-0 w-[65%]`}
+            className="group/zona absolute inset-y-0 z-3 cursor-pointer touch-pan-y select-none focus-visible:rounded-lg focus-visible:outline-3 focus-visible:-outline-offset-6 focus-visible:outline-surface right-0 w-[65%]"
             type="button"
             aria-label="Próximo slide"
             onClick={() => tocar(atual + 1)}
             {...gestos}
           >
-            <span className={`${SETA} right-4`}>
+            <span className="absolute top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-on-primary/92 text-primary-strong opacity-0 transition-opacity duration-180 ease-out group-hover/hero:opacity-100 group-focus-visible/zona:opacity-100 motion-reduce:transition-none md:grid right-4">
               <svg className="size-5" {...ICONE}>
                 <path d="M9 5l7 7-7 7" />
               </svg>

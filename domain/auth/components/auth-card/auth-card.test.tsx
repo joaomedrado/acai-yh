@@ -38,7 +38,7 @@ describe("AuthCard", () => {
         linkLabel="Entrar"
         linkHref="/auth/sign-in"
         backHref="/auth/sign-in"
-        action={<button type="submit">Criar conta</button>}
+        action={{ type: "submit", children: "Criar conta" }}
       >
         <p>Formulário</p>
       </AuthCard>,

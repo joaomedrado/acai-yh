@@ -20,7 +20,7 @@
 - `domain/<jornada>/<jornada>.tsx`: a moldura, montada entre as telas. `domain/<jornada>/<tela>/`: `<tela>.tsx`, `<tela>.test.tsx` e, com formulário, `<tela>.schema.ts`. `domain/<jornada>/components/`: o que só a jornada usa.
 - `interface/<jornada>/client` para props, `interface/<jornada>/server` para action, facade e service.
 - Uma jornada nunca importa de outra. O que uma segunda jornada precisar vira global em `components/`.
-- Tela com voltar e ação usa `components/journey-layout`. O botão vai no `footer` e se liga ao `Form` pelo atributo `form`.
+- Tela com voltar e ação usa `components/layout`. O voltar vai em `header.backHref`, e o botão, em `footer.action`, ligado ao `Form` pelo atributo `form`.
 - Jornada que exige login entra em `PROTECTED_PREFIXES`, no `proxy.ts`.
 
 ## Segurança (o repositório é público)

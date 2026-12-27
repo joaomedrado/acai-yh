@@ -5,11 +5,6 @@ import type { ICodeInputProps } from "@/interface/components/code-input/client/I
 
 const CODE_LENGTH = 6;
 
-const BOX_CLASSES =
-  "flex size-14 items-center justify-center rounded-md border-[1.5px] border-primary-ring bg-primary-soft font-display text-2xl font-bold text-text transition-[border-color,box-shadow] duration-180 ease-out data-[filled=true]:bg-surface data-[active=true]:border-primary data-[active=true]:bg-surface data-[active=true]:ring-4 data-[active=true]:ring-primary-ring/45 motion-reduce:transition-none";
-
-// Um campo só, transparente, por cima das seis caixas: colar, apagar e o preenchimento automático
-// funcionam como em qualquer campo, e o leitor de tela encontra um campo em vez de seis.
 export const CodeInput = ({ label, value, readOnly, onChange }: ICodeInputProps) => {
   const id = useId();
   const [focused, setFocused] = useState(false);
@@ -18,7 +13,6 @@ export const CodeInput = ({ label, value, readOnly, onChange }: ICodeInputProps)
   const handleChange = (event: ChangeEvent<HTMLInputElement>) =>
     onChange(event.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH));
 
-  // O cursor não aparece, então ele fica sempre no fim.
   const handleSelect = (event: SyntheticEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
     const end = input.value.length;
@@ -34,14 +28,13 @@ export const CodeInput = ({ label, value, readOnly, onChange }: ICodeInputProps)
         {label}
       </label>
 
-      {/* 272px de largura: cabem quatro caixas por linha, e as duas últimas ficam centralizadas. */}
       <div className="flex flex-wrap justify-center gap-4" aria-hidden="true">
         {Array.from({ length: CODE_LENGTH }, (_, index) => {
           const active = focused && index === activeIndex;
 
           return (
             <span
-              className={BOX_CLASSES}
+              className="flex size-14 items-center justify-center rounded-md border-[1.5px] border-primary-ring bg-primary-soft font-display text-2xl font-bold text-text transition-[border-color,box-shadow] duration-180 ease-out data-[filled=true]:bg-surface data-[active=true]:border-primary data-[active=true]:bg-surface data-[active=true]:ring-4 data-[active=true]:ring-primary-ring/45 motion-reduce:transition-none"
               data-filled={index < value.length}
               data-active={active}
               key={index}
