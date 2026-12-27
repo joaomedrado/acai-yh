@@ -155,7 +155,7 @@ export const HeroCarrossel = ({ slides = SLIDES_PADRAO }: IHeroCarrosselProps) =
 
   return (
     <section
-      className="group/hero relative isolate h-[47dvh] max-h-100 min-h-75 flex-none overflow-hidden bg-primary-strong text-on-primary short:h-75 md:sticky md:top-5 md:my-5 md:ml-5 md:h-[calc(100dvh-2.5rem)] md:max-h-none md:min-h-0 md:self-start md:rounded-xl"
+      className={`${styles.hero} group/hero absolute inset-x-0 top-0 isolate overflow-hidden bg-primary-strong text-on-primary md:sticky md:inset-x-auto md:top-5 md:my-5 md:ml-5 md:h-[calc(100dvh-2.5rem)] md:self-start md:rounded-xl`}
       aria-roledescription="carrossel"
       aria-label="Destaques"
       data-pausado={segurando || pausado || focoTeclado}
@@ -174,7 +174,7 @@ export const HeroCarrossel = ({ slides = SLIDES_PADRAO }: IHeroCarrosselProps) =
               src={item.imagem}
               alt={item.alt}
               fill
-              sizes="(max-width: 767px) 100vw, 50vw"
+              sizes="(max-width: 767px) 160vw, 50vw"
               preload={indice === 0}
               onError={() => setFalhas((ids) => [...ids, item.id])}
             />
@@ -259,23 +259,25 @@ export const HeroCarrossel = ({ slides = SLIDES_PADRAO }: IHeroCarrosselProps) =
       )}
 
       {/* A key recria o bloco a cada slide, e a entrada acontece pela variante starting:. */}
-      <div
-        className="pointer-events-none absolute inset-x-6 bottom-14 z-4 transition-[opacity,translate] delay-160 duration-320 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none md:inset-x-8 md:bottom-8 md:max-w-115"
-        key={slideAtual.id}
-      >
-        <p className="font-display text-display-xs font-extrabold text-balance short:text-2xl/7 md:text-display-md lg:text-display-xl">
-          {slideAtual.tituloMobile ? (
-            <>
-              <span className="md:hidden">{slideAtual.tituloMobile}</span>
-              <span className="hidden md:inline">{slideAtual.titulo}</span>
-            </>
-          ) : (
-            slideAtual.titulo
-          )}
-        </p>
-        <p className="mt-1 text-base/5.5 short:hidden md:mt-2 md:text-lg/6.5">
-          {slideAtual.descricao}
-        </p>
+      <div className={`${styles.copy} pointer-events-none absolute inset-0 z-4`}>
+        <div
+          className="absolute inset-x-6 bottom-14 transition-[opacity,translate] delay-160 duration-320 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none md:inset-x-8 md:bottom-8 md:max-w-115"
+          key={slideAtual.id}
+        >
+          <p className="font-display text-display-xs font-extrabold text-balance short:text-2xl/7 md:text-display-md lg:text-display-xl">
+            {slideAtual.tituloMobile ? (
+              <>
+                <span className="md:hidden">{slideAtual.tituloMobile}</span>
+                <span className="hidden md:inline">{slideAtual.titulo}</span>
+              </>
+            ) : (
+              slideAtual.titulo
+            )}
+          </p>
+          <p className="mt-1 text-base/5.5 short:hidden md:mt-2 md:text-lg/6.5">
+            {slideAtual.descricao}
+          </p>
+        </div>
       </div>
     </section>
   );

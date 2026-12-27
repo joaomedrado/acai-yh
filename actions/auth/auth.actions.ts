@@ -1,12 +1,15 @@
 "use server";
 
+import { activateSchema } from "@/domain/auth/activate/activate.schema";
 import { signInSchema } from "@/domain/auth/sign-in/sign-in.schema";
 import { signUpSchema } from "@/domain/auth/sign-up/sign-up.schema";
 import { authFacade } from "@/facade/auth/auth.facade";
-import type { IAction } from "@/interface/auth/server/IAction";
+import type { IAction } from "@/interface/action/server/IAction";
 import type { ISignIn } from "@/interface/auth/server/ISignIn";
 import type { ISignUp } from "@/interface/auth/server/ISignUp";
+import { toFailure, toValidationFailure } from "@/lib/action-failure";
 import { ApiError } from "@/lib/api-error";
+import { pendingActivation } from "@/lib/pending-activation";
 import { session } from "@/lib/session";
 
 export const signInAction = async (credentials: ISignIn): Promise<IAction> => {
@@ -20,6 +23,15 @@ export const signInAction = async (credentials: ISignIn): Promise<IAction> => {
 
     return { ok: true };
   } catch (error) {
+    if (error instanceof ApiError && error.code === "email_not_confirmed") {
+      try {
+        await authFacade.resendCode(parsed.data.email);
+      } catch {
+        // Se o reenvio falhar, a pessoa pede outro código na tela de ativação.
+      }
+      await pendingActivation.create(parsed.data.email);
+    }
+
     return toFailure(error);
   }
 };
@@ -39,7 +51,48 @@ export const signUpAction = async (newUser: ISignUp): Promise<IAction> => {
 
   try {
     const token = await authFacade.signUp({ email, password, data: { full_name: fullName } });
+
+    if (!token) {
+      await pendingActivation.create(email);
+      return { ok: true, code: "activation_required" };
+    }
+
     await session.criar(token);
+
+    return { ok: true };
+  } catch (error) {
+    return toFailure(error);
+  }
+};
+
+export const activateAccountAction = async (code: string): Promise<IAction> => {
+  const parsed = activateSchema.safeParse({ code });
+  if (!parsed.success) return toValidationFailure(parsed.error.issues[0].message);
+
+  try {
+    const pending = await pendingActivation.read();
+    if (!pending) return ACTIVATION_EXPIRED;
+
+    const token = await authFacade.activateAccount({
+      email: pending.email,
+      token: parsed.data.code,
+    });
+    await session.criar(token);
+    await pendingActivation.clear();
+
+    return { ok: true };
+  } catch (error) {
+    return toFailure(error);
+  }
+};
+
+export const resendCodeAction = async (): Promise<IAction> => {
+  try {
+    const pending = await pendingActivation.read();
+    if (!pending) return ACTIVATION_EXPIRED;
+
+    await authFacade.resendCode(pending.email);
+    await pendingActivation.create(pending.email);
 
     return { ok: true };
   } catch (error) {
@@ -67,20 +120,8 @@ export const signOutAction = async (): Promise<IAction> => {
   }
 };
 
-const toValidationFailure = (message: string): IAction => ({
+const ACTIVATION_EXPIRED: IAction = {
   ok: false,
-  code: "validation_error",
-  message,
-});
-
-const toFailure = (error: unknown): IAction => {
-  if (error instanceof ApiError) {
-    return { ok: false, code: error.code, message: error.message };
-  }
-
-  return {
-    ok: false,
-    code: "unexpected_error",
-    message: "Erro inesperado. Tente novamente.",
-  };
+  code: "activation_expired",
+  message: "Entre com seu e-mail e senha para receber outro código.",
 };

@@ -42,6 +42,14 @@ export const SignIn = () =>
       return;
     }
 
+    if (result.code === "email_not_confirmed") {
+      showToast({ type: "information", title: "Ative sua conta", description: result.message });
+      router.push("/auth/activate");
+      reset();
+      setLoading(false);
+      return;
+    }
+
     showToast({
       type: "error",
       title: "Não foi possível entrar",
@@ -61,7 +69,6 @@ export const SignIn = () =>
 
   return (
     <AuthCard
-      badge="Bem-vindo de volta"
       title="Entrar"
       subtitle="Use seu e-mail para continuar."
       footerText="Ainda não tem conta?"
