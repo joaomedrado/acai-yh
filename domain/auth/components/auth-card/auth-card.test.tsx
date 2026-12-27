@@ -6,10 +6,9 @@ import { AuthCard } from "./auth-card";
 afterEach(cleanup);
 
 describe("AuthCard", () => {
-  it("mostra badge, título, subtítulo, conteúdo e o link do rodapé", () => {
+  it("mostra título, subtítulo, conteúdo e o link do rodapé", () => {
     render(
       <AuthCard
-        badge="Bem-vindo de volta"
         title="Entrar"
         subtitle="Use seu e-mail para continuar."
         footerText="Ainda não tem conta?"
@@ -20,7 +19,6 @@ describe("AuthCard", () => {
       </AuthCard>,
     );
 
-    expect(screen.getByText("Bem-vindo de volta")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Entrar" })).toBeTruthy();
     expect(screen.getByText("Use seu e-mail para continuar.")).toBeTruthy();
     expect(screen.getByText("Formulário")).toBeTruthy();
@@ -28,5 +26,25 @@ describe("AuthCard", () => {
     expect(screen.getByRole("link", { name: "Criar conta" }).getAttribute("href")).toBe(
       "/auth/sign-up",
     );
+    expect(screen.queryByRole("link", { name: "Voltar" })).toBeNull();
+  });
+
+  it("com backHref, mostra o voltar e a ação", () => {
+    render(
+      <AuthCard
+        title="Criar conta"
+        subtitle="Preencha os dados."
+        footerText="Já tem conta?"
+        linkLabel="Entrar"
+        linkHref="/auth/sign-in"
+        backHref="/auth/sign-in"
+        action={<button type="submit">Criar conta</button>}
+      >
+        <p>Formulário</p>
+      </AuthCard>,
+    );
+
+    expect(screen.getByRole("link", { name: "Voltar" }).getAttribute("href")).toBe("/auth/sign-in");
+    expect(screen.getByRole("button", { name: "Criar conta" })).toBeTruthy();
   });
 });
