@@ -1,0 +1,32 @@
+// Variáveis e aninhamento são o motivo de usar SCSS em vez de CSS puro.
+$online: #1a7f37;
+$offline: #cf222e;
+
+.card {
+  max-width: 420px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+
+.title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+
+  &.online {
+    background: $online;
+  }
+
+  &.offline {
+    background: $offline;
+  }
+}
