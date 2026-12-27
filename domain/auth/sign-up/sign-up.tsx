@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState} from "react";
+import { useId, useState } from "react";
 import { signUpAction } from "@/actions/auth/auth.actions";
 import { Button } from "@/components/button/button";
 import { Input } from "@/components/input/input";
@@ -13,6 +13,7 @@ import { SignUpForm, signUpSchema } from "./sign-up.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 export const SignUp = () => {
+  const formId = useId();
   const router = useRouter();
   const { showToast, clearToasts } = useToast();
   const [loading, setLoading] = useState(false);
@@ -33,7 +34,7 @@ export const SignUp = () => {
 
     if (result.ok) 
     {
-      router.push("/");
+      router.push(result.code === "activation_required" ? "/auth/activate" : "/");
       reset()
       setLoading(false);
       return;
@@ -61,14 +62,19 @@ export const SignUp = () => {
 
   return (
     <AuthCard
-      badge="Novo por aqui"
       title="Criar conta"
       subtitle="Preencha os dados para começar a montar o seu açaí."
       footerText="Já tem conta?"
       linkLabel="Entrar"
       linkHref="/auth/sign-in"
+      backHref="/auth/sign-in"
+      action={
+        <Button type="submit" form={formId} disabled={loading || !isValid}>
+          {loading ? "Criando conta..." : "Criar conta"}
+        </Button>
+      }
     >
-      <Form onSubmit={handleSubmit(onValid)}>
+      <Form id={formId} onSubmit={handleSubmit(onValid)}>
         <Input
           label="Nome completo"
           type="text"
@@ -104,10 +110,6 @@ export const SignUp = () => {
           error={errors.confirmPassword?.message}
           {...register('confirmPassword')}
         />
-
-        <Button type="submit" disabled={loading || !isValid}>
-          {loading ? "Criando conta..." : "Criar conta"}
-        </Button>
       </Form>
     </AuthCard>
   );

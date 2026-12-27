@@ -1,3 +1,4 @@
+import { IActivation } from "@/interface/auth/server/IActivation";
 import { ISignIn } from "@/interface/auth/server/ISignIn";
 import { ISignUp } from "@/interface/auth/server/ISignUp";
 import { env } from "@/lib/env";
@@ -26,6 +27,30 @@ export class AuthService {
                 apikey : env.supabasePublishableKey
             },
             body : JSON.stringify(newUser),
+            cache : 'no-store'
+        })
+    }
+
+    postVerifyCode = (activation : IActivation) : Promise<Response> => {
+        return fetch(`${env.supabaseUrl}/auth/v1/verify`, {
+            method : 'POST',
+            headers : {
+                "Content-Type": "application/json",
+                apikey : env.supabasePublishableKey
+            },
+            body : JSON.stringify({ type : 'email', ...activation }),
+            cache : 'no-store'
+        })
+    }
+
+    postResendCode = (email : string) : Promise<Response> => {
+        return fetch(`${env.supabaseUrl}/auth/v1/resend`, {
+            method : 'POST',
+            headers : {
+                "Content-Type": "application/json",
+                apikey : env.supabasePublishableKey
+            },
+            body : JSON.stringify({ type : 'signup', email }),
             cache : 'no-store'
         })
     }
