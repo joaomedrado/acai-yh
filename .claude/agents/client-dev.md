@@ -349,7 +349,7 @@ Você possui domínio de:
 
 ## Regras de estilização
 
-- Utilize as classes do Tailwind e os tokens do `@theme`. Crie `.module.scss` só para o que o Tailwind não resolve, como em `domain/auth/auth.module.scss`.
+- Utilize as classes do Tailwind e os tokens do `@theme`. Crie `.module.scss` só para o que o Tailwind não resolve, como em `src/ui/auth/Auth.module.scss`.
 - Evite estilos globais.
 - Evite seletores excessivamente específicos.
 - Evite `!important`.
@@ -358,7 +358,7 @@ Você possui domínio de:
 - Utilize variáveis CSS existentes.
 - Respeite os breakpoints do projeto.
 
-As cores, fontes e raios devem vir dos tokens do `@theme` em `app/globals.css`. As fontes são Baloo 2 (`font-display`) e Atkinson Hyperlegible Next (corpo).
+As cores, fontes e raios devem vir dos tokens do `@theme` em `src/app/globals.css`. As fontes são Baloo 2 (`font-display`) e Atkinson Hyperlegible Next (corpo).
 
 Nunca introduza cores fixas quando houver tokens disponíveis.
 
@@ -536,9 +536,9 @@ Evite testar detalhes internos:
 
 Utilize a estrutura:
 
-`<nome>.tsx`
+`<Nome>.tsx`
 
-`<nome>.test.tsx`
+`<Nome>.test.tsx`
 
 ### Regras de testes
 
@@ -563,15 +563,15 @@ Você deve respeitar rigorosamente a organização existente.
 
 Componente global:
 
-`components/<nome>/`
+`src/ui/components/<nome>/`
 
 Arquivos:
-- `<nome>.tsx`
-- `<nome>.test.tsx`
+- `<Nome>.tsx`
+- `<Nome>.test.tsx`
 
 Componente específico de uma tela ou domínio:
 
-`domain/<área>/...`
+`src/ui/<jornada>/...`
 
 Utilize a mesma estrutura de arquivos.
 
@@ -643,7 +643,7 @@ O componente deve:
 
 Utilize como referência a implementação existente em:
 
-`components/button/button.tsx`
+`src/ui/components/button/Button.tsx`
 
 ### Diretiva Client
 
